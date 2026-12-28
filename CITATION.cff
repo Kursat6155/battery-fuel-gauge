@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "battery-fuel-gauge"
+version: 0.1.0
+date-released: 2026-12-28
+repository-code: "https://github.com/Kursat6155/battery-fuel-gauge"
+license: MIT
+authors:
+  - family-names: Deniz
+    given-names: Kürşat

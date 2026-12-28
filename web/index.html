@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does your battery gauge know how wrong it is?</title>
+<meta name="description" content="Choose a temperature, a drive and a charge gauge, then see how far the gauge is from the truth and whether its claimed range holds.">
+<link rel="canonical" href="https://kursat6155.github.io/battery-fuel-gauge/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Does your battery gauge know how wrong it is?">
+<meta property="og:description" content="Choose a temperature, a drive and a charge gauge, and see whether the truth stays inside the gauge's claimed range.">
+<meta property="og:url" content="https://kursat6155.github.io/battery-fuel-gauge/">
+<meta property="og:image" content="https://kursat6155.github.io/battery-fuel-gauge/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='10' width='18' height='12' rx='2' fill='none' stroke='%231558c0' stroke-width='2.5'/><path d='M24 14h3v4h-3M10 16h9' fill='none' stroke='%231558c0' stroke-width='2.5'/></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Does your battery gauge know how wrong it is?</h1>
+    <p class="lead">A battery gauge reports a charge level and a claimed range for its error. Pick a drive and a gauge to see whether the truth stays inside that range.</p>
+  </header>
+
+  <p id="load-error" class="error" role="alert" hidden></p>
+
+  <section class="panel" aria-labelledby="controls-title">
+    <h2 id="controls-title" class="sr-only">Choose a drive and a gauge</h2>
+    <div class="control-row wrap">
+      <fieldset class="switch">
+        <legend>Temperature</legend>
+        <label><input type="radio" name="temperature" value="25"><span>25 °C</span></label>
+        <label><input type="radio" name="temperature" value="0"><span>0 °C</span></label>
+        <label><input type="radio" name="temperature" value="-10" checked><span>-10 °C</span></label>
+      </fieldset>
+      <fieldset class="switch">
+        <legend>Drive</legend>
+        <label><input type="radio" name="drive" value="HWGRADE1" checked><span>Highway with hills</span></label>
+        <label><input type="radio" name="drive" value="REORDERED3"><span>Mixed driving</span></label>
+      </fieldset>
+    </div>
+    <div class="control-row">
+      <label for="gauge">Gauge</label>
+      <select id="gauge">
+        <option value="count_charge">Count charge</option>
+        <option value="read_voltage">Read voltage</option>
+        <option value="textbook" selected>Textbook Kalman</option>
+        <option value="cautious">Cautious Kalman</option>
+      </select>
+      <div><button id="toggle-cautious" type="button">Show the cautious gauge</button></div>
+    </div>
+    <div class="control-row">
+      <label for="soc0">Starting guess: <output id="soc0-value" for="soc0">70 %</output></label>
+      <input type="range" id="soc0" min="0" max="100" step="1" value="70" aria-describedby="soc0-hint">
+      <p id="soc0-hint" class="hint">The charge level the gauge starts from, from 0 to 100 percent.</p>
+    </div>
+    <div class="control-row">
+      <label class="check"><input type="checkbox" id="knows-temp" checked aria-describedby="knows-hint"> Gauge knows the temperature</label>
+      <p id="knows-hint" class="hint">When off, the gauge uses the 25 °C model and its claimed range. Disabled at 25 °C.</p>
+    </div>
+    <details class="advanced">
+      <summary>Advanced settings</summary>
+      <div class="control-row">
+        <label for="trust">Allowed voltage error: <output id="trust-value" for="trust">0.005 V</output></label>
+        <input type="range" id="trust" min="0" max="1000" step="1" value="0" aria-describedby="trust-hint">
+        <div class="trust-marks" id="trust-marks" aria-hidden="true">
+          <span id="mark-textbook">0.005 V</span>
+          <span id="mark-cautious">Cautious 5.21 V</span>
+        </div>
+        <p id="trust-hint" class="hint">How far off the gauge expects a voltage reading to be, from 0.005 V to 10 V. A larger value means it relies less on voltage. Used only by the Kalman gauges.</p>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="chart-title">
+    <h2 id="chart-title">Charge level through the drive</h2>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><span class="stat-label">Average error after 30 min</span><strong><span id="stat-rms">–</span> <small>points</small></strong></div>
+      <div class="stat"><span class="stat-label">Largest error after 30 min</span><strong><span id="stat-max">–</span> <small>points</small></strong></div>
+      <div class="stat"><span class="stat-label">Claimed +/-</span><strong><span id="stat-claim">–</span> <small id="claim-unit">points</small></strong></div>
+      <div class="stat"><span class="stat-label">Truth inside claim</span><strong><span id="stat-coverage">–</span> <small id="coverage-unit">%</small></strong></div>
+    </div>
+    <p id="outcome" class="outcome" role="status">Calculating…</p>
+    <figure class="chart-card">
+      <div class="legend" aria-label="Chart legend">
+        <span><i class="swatch truth"></i>Truth</span>
+        <span><i class="swatch gauge"></i>Chosen gauge</span>
+        <span><i class="swatch band"></i>Claimed range</span>
+      </div>
+      <canvas id="chart" role="img" aria-label="Charge level in percent against time in minutes."></canvas>
+      <figcaption id="chart-caption">Charge level in percent against time in minutes. The shaded band is the gauge's claimed range, two standard deviations each side. Sensor errors use the study values and a fixed seed; the JavaScript noise draws differ from the NumPy draws in the Python study, so numbers differ slightly.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="about-title">
+    <h2 id="about-title">What you are looking at</h2>
+    <p>The black line is the measured charge level of one laboratory cell. The coloured line is a gauge trying to follow it, starting from your guess. A Kalman gauge also reports how wrong it thinks it is; the shaded band is that claim. If the black line leaves the band, the claim was too narrow.</p>
+    <p>Count charge adds up the measured current. Read voltage converts the measured voltage straight to a charge level. The two Kalman gauges combine both and differ only in how much voltage error they allow for. The cautious gauge measures that allowance from separate training drives.</p>
+  </section>
+</main>
+<footer>
+  <p>Data: <a href="https://doi.org/10.5683/SP3/ZVTR4B">McMaster University, doi 10.5683/SP3/ZVTR4B</a>, CC BY 4.0.</p>
+  <p>One cell in a laboratory. Not Tesla's own gauge, and not affiliated with Tesla.</p>
+  <p class="links">
+    <a href="https://github.com/Kursat6155/battery-fuel-gauge">Source code, Python package and study</a>
+    <a href="https://eigenarium.com/en/sim/kalman-filter/">See the idea on its own: Kalman filter simulation on Eigenarium</a>
+  </p>
+</footer>
+</body>
+</html>
