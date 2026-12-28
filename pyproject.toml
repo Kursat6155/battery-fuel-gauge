@@ -27,4 +27,5 @@ target-version = "py310"
 select = ["E", "F", "I", "W"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]

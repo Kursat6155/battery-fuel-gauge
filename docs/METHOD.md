@@ -89,7 +89,7 @@ parameters. The measurement is terminal voltage; the measurement Jacobian is
 an extended Kalman update with the Joseph covariance form and continues the OCV curve
 outside `[0, 1]` so an estimate can return. The study compares four gauges: charge counting
 from the measured current, instantaneous voltage lookup after removing the ohmic drop, a
-textbook filter with `sigma_voltage = 0.005` V, and an cautious filter with the training-drive
+textbook filter with `sigma_voltage = 0.005` V, and a cautious filter with the training-drive
 effective sigma. At 0 C and -10 C both filters are also run with the 25 C model as a gauge
 that does not know it is cold.
 
