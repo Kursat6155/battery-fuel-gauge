@@ -72,7 +72,7 @@ result = kalman_gauge(current, voltage + 0.005 * np.random.default_rng(1).standa
 print(f"RMS error after 5 min: {100 * rms_error(np.arange(600.0), result.soc, soc, after=300.0):.2f} points")
 ```
 
-To reproduce the study, clone the repository. The fetch step downloads the 37 files that are needed, about 60 MB of a 705 MB archive:
+To reproduce the study, clone the repository. The fetch step downloads the 34 files that are needed, about 52 MB of a 705 MB archive:
 
 ```bash
 pip install -e ".[dev,study]"

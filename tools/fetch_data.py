@@ -20,6 +20,8 @@ from typing import Any, Callable
 ARCHIVE_URL = "https://borealisdata.ca/api/access/datafile/1187117"
 BLOCK_SIZE = 1 << 20
 TARGET_TEMPERATURES = ("25C", "0C", "-10C")
+# The archive holds four cells; the study uses this one.
+CELL = "m80"
 NEEDED_CYCLES = (
     "8_C_20_Discharge_Charge",
     "10_REORDERED1",
@@ -249,6 +251,8 @@ def plan_downloads(member_names: list[str]) -> list[tuple[str, str]]:
         if base == README_NAME:
             selected[name] = base
             continue
+        if CELL not in parts[:-1]:
+            continue
         temperature = temperature_from_member(name)
         if temperature not in TARGET_TEMPERATURES:
             continue
@@ -306,8 +310,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--url", default=ARCHIVE_URL, help="archive download URL")
     parser.add_argument(
         "--out",
-        default="data/tesla-2170",
-        help="output folder (default: data/tesla-2170)",
+        default="data/raw",
+        help="output folder (default: data/raw)",
     )
     parser.add_argument(
         "--yes",
