@@ -14,7 +14,7 @@ The reason is that the filter mistakes slow errors of its battery model for fres
 
 *Figure 1. A hilly highway drive at -10 C. The textbook filter (blue) swings around the true charge (black); its claimed band is too narrow to see. The cautious filter (orange) stays closer and its band contains the truth.*
 
-### [Try it in the browser](https://kursat6155.github.io/battery-fuel-gauge/)
+### [▶ Run the live simulation](https://kursat6155.github.io/battery-fuel-gauge/)
 
 Eight test drives per temperature, scored after the first 30 minutes. All gauges start 30 points too low. Errors and claims are in points of charge.
 
