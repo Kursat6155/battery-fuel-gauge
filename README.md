@@ -1,10 +1,12 @@
-# Does your battery gauge know how wrong it is?
+# Battery Fuel Gauge: State-of-Charge Estimation with Kalman Filters
+
+A tested Kalman-filter state-of-charge gauge for one battery cell, with measured drive data showing when its error claim fails.
 
 [![CI](https://github.com/Kursat6155/battery-fuel-gauge/actions/workflows/ci.yml/badge.svg)](https://github.com/Kursat6155/battery-fuel-gauge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
-Usually not. A textbook Kalman filter on a cell from a Tesla Model 3 claims to be within +/- 0.2 points of charge. At -10 C its typical error is 7.9 points, its largest is 54.6, and the truth is inside the claim 0.5% of the time.
+Does your battery gauge know how wrong it is? Usually not. A textbook Kalman filter on a cell from a Tesla Model 3 claims to be within +/- 0.2 points of charge. At -10 C its typical error is 7.9 points, its largest is 54.6, and the truth is inside the claim 0.5% of the time.
 
 The reason is that the filter mistakes slow errors of its battery model for fresh sensor noise. Measuring how long those errors last, on separate training drives, gives a cautious filter whose claim holds. At 25 C it is also more accurate. In the cold it avoids the largest errors but is less accurate on a typical drive.
 
@@ -95,6 +97,11 @@ Data: "Tesla Model 3 2170 Li-ion Cell Dataset and Battery SOC Estimation Blind M
 
 Method reference: G. L. Plett, "Extended Kalman filtering for battery management systems of LiPB-based HEV battery packs", Journal of Power Sources 134 (2004), parts 1-3.
 
-See the filter on its own: [Kalman filter simulation on Eigenarium](https://eigenarium.com/en/sim/kalman-filter/).
+## Related simulations
+
+- [Kalman Filter](https://eigenarium.com/en/sim/kalman-filter/): the same predict and correct cycle on a moving target.
+- [Bayesian Inference](https://eigenarium.com/en/sim/bayes-inference/): how a belief is updated by data.
+
+[Eigenarium](https://eigenarium.com/en/) is my free, open collection of interactive science simulations.
 
 MIT licence. Built with AI assistance (Claude and DeepSeek).
